@@ -19,9 +19,12 @@ import Example from '../../../components/Example.astro'
 
 ```php
 use Silarhi\Caf\Exceptions\ParseException;
+use Silarhi\Caf\Parser\PaymentSlipParser;
+
+$parser = new PaymentSlipParser();
 
 try {
-    $paymentSlip = $parser->parse($content);
+    $paymentSlip = $parser->parse(file_get_contents('/path/to/LA44ZZ.txt'));
 } catch (ParseException $e) {
     // Not a LA44ZZ payment slip, malformed row, malformed amount or invalid date
 }
