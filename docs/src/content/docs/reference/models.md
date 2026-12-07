@@ -49,6 +49,7 @@ getter above has a setter taking the same type (`setCafName(?string)`, `setStart
 returning the object, so calls chain:
 
 ```php
+use DateTimeImmutable;
 use Silarhi\Caf\Model\PaymentSlip;
 use Silarhi\Caf\Model\PaymentSlipLine;
 
