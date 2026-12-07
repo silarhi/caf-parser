@@ -8,5 +8,6 @@ export default defineSilarhiDocs({
         { label: 'Getting started', items: [{ autogenerate: { directory: 'getting-started' } }] },
         { label: 'Guides', items: [{ autogenerate: { directory: 'guides' } }] },
         { label: 'Reference', items: [{ autogenerate: { directory: 'reference' } }] },
+        { label: 'Upgrading', items: [{ autogenerate: { directory: 'upgrading' } }] },
     ],
 })
