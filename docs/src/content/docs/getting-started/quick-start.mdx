@@ -12,10 +12,11 @@ import Example from '../../../components/Example.astro'
 Give the content of the file to `PaymentSlipParser::parse()`. It returns a `PaymentSlip`:
 
 ```php
+// import-payment-slip.php
 use Silarhi\Caf\Parser\PaymentSlipParser;
 
 $parser = new PaymentSlipParser();
-$paymentSlip = $parser->parse(file_get_contents('/path/to/LA44ZZ.txt'));
+$paymentSlip = $parser->parse(file_get_contents('LA44ZZ.txt'));
 
 foreach ($paymentSlip->getLines() as $line) {
     $line->getBeneficiaryReference(); // e.g. "1234567 A"

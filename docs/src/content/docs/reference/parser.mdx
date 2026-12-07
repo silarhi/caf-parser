@@ -1,0 +1,62 @@
+---
+title: PaymentSlipParser
+description: The parser class, its parse() method and its date format constants.
+sidebar:
+    order: 1
+---
+
+import Since from '@silarhi/docs-kit/components/Since.astro'
+
+`Silarhi\Caf\Parser\PaymentSlipParser` is `final`. It has no constructor argument.
+
+## parse()
+
+```php
+public function parse(string $content): PaymentSlip
+```
+
+Parses the content of a LA44ZZ file and returns a [`PaymentSlip`](/reference/models/#paymentslip) with one
+[`PaymentSlipLine`](/reference/models/#paymentslipline) per row of the table, in the order of the file.
+
+Throws a [`ParseException`](/reference/exceptions/) when the content has no payment table, a row or an amount is
+malformed, or a date is invalid. See [parsing](/guides/parsing/) for the rules.
+
+## Constants
+
+| Constant           | Value   | Used for                                                             |
+| ------------------ | ------- | -------------------------------------------------------------------- |
+| `DATE_FORMAT`      | `m Y`   | The start and end months of the rows                                 |
+| `FULL_DATE_FORMAT` | `d m Y` | <Since version="3.1" /> The processing and payment dates of the slip |
+
+Both are formats of `DateTimeImmutable::createFromFormat()`, and appear in the date error messages.
+
+## Extending the parser
+
+The library has no interface to implement and no extension point: `PaymentSlipParser`, the models and
+`ParseException` are `final` since 3.0. To add a behavior, such as reading the file from a path or checking the total,
+wrap the parser in a class of yours:
+
+```php
+// src/Caf/PaymentSlipReader.php
+namespace App\Caf;
+
+use Silarhi\Caf\Exceptions\ParseException;
+use Silarhi\Caf\Model\PaymentSlip;
+use Silarhi\Caf\Parser\PaymentSlipParser;
+
+final readonly class PaymentSlipReader
+{
+    public function __construct(
+        private PaymentSlipParser $parser = new PaymentSlipParser(),
+    ) {
+    }
+
+    /**
+     * @throws ParseException
+     */
+    public function read(string $path): PaymentSlip
+    {
+        return $this->parser->parse(file_get_contents($path));
+    }
+}
+```

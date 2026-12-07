@@ -5,10 +5,14 @@ sidebar:
     order: 2
 ---
 
+import Since from '@silarhi/docs-kit/components/Since.astro'
 import Example from '../../../components/Example.astro'
 
 ```php
+// import-payment-slip.php
 use Silarhi\Caf\Parser\PaymentSlipParser;
+
+$content = file_get_contents('LA44ZZ.txt');
 
 $parser = new PaymentSlipParser();
 $paymentSlip = $parser->parse($content);
@@ -45,6 +49,11 @@ payment date are accepted (`29  02  2024`).
 Invalid or out-of-range dates throw a `ParseException` instead of rolling over: `13 2021`, `00 2022` or `AB 2022` in a
 row, `31 02 2021` or `29 02 2021` in the header. See [error handling](/guides/error-handling/).
 
+:::note[Changed in 3.1]
+The dates of the lines are `DateTimeImmutable` instead of `DateTime`. Since 3.1.1, they no longer depend on the day the
+parser runs, and an invalid month or date throws instead of rolling over to the next month or year.
+:::
+
 ## Amounts
 
 Amounts are returned as `float`, in the rows and in the total. Spaces, tabs, no-break spaces (U+00A0) and narrow
@@ -71,9 +80,15 @@ no-break spaces (U+202F) are removed wherever they are, without checking that th
 | `12.345.678`    | `12345678.0` |
 | `-12,50`        | `-12.5`      |
 
-:::note
+:::note[Changed in 3.3]
 A single separator followed by 3 digits is ambiguous: `1,298` and `1.298` are `1.298` in French, `1298` in English.
-Both throw a `ParseException` rather than risking a wrong value.
+Both throw a `ParseException` rather than risking a wrong value; 3.2 read them as `1.298`. Since 3.3 too, decimals are
+exactly 2 digits and an amount has at most 12 digits before them.
+:::
+
+:::note[Added in 3.2]
+Amounts formatted the English way (`1,298.50`, `12,345,678`) are read. Before 3.2, a malformed amount was silently
+truncated instead of throwing a `ParseException`, and a blank total gave `0.0` instead of `null`.
 :::
 
 Any other amount throws a `ParseException` instead of returning a wrong value: an empty amount, letters, the same
@@ -82,6 +97,8 @@ separator for thousands and decimals (`1.298.50`), digits not grouped by 3 betwe
 error: `getTotalAmount()` returns `null`, like a missing one.
 
 ## Metadata
+
+<Since version="3.1" />
 
 Each metadata field is read on its own, from its label in the header (see [LA44ZZ files](/guides/la44zz-files/)). A
 field the parser does not find stays `null`, and the rows are still parsed. With only the table, every field but the
